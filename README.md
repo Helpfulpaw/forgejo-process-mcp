@@ -20,6 +20,7 @@ the skill owns judgment and sequencing, this server owns mechanics.
 | `repo_create` / `repo_list` | Forgejo repository management |
 | `git_clone` / `git_branch` / `git_commit` / `git_push` | local git mechanics |
 | `pr_open` / `pr_status` / `pr_merge` | pull request lifecycle |
+| `commit_status` | Combined CI state and the latest check for each context across all pages for a full commit SHA |
 | `ci_runs` | list recent Actions runs (inspection only — not for polling loops) |
 | `cicd_start` | commit + push + register a run watch; **returns immediately** with `accepted: true` and a watch id |
 | `cicd_events` | drain pending events — call between development steps |
@@ -44,6 +45,18 @@ resumes watching. An optional webhook listener
 from a dockerized Forgejo use `http://host.docker.internal:<port>/webhook`.
 
 ## Setup
+
+For Codex status checks, use the read-only entry point `dist/status-server.js`.
+It exposes `pr_status` and `commit_status` and starts no CI watcher or webhook.
+Set `FORGEJO_URL` and `FORGEJO_TOKEN_FILE` for the instance. Register the absolute
+entry-point path with `codex mcp add forgejo-status --env FORGEJO_URL=… --env FORGEJO_TOKEN_FILE=… -- node /absolute/path/to/dist/status-server.js`.
+
+Call `pr_status` with `repo`, numeric `index` and `include_checks: true` to read
+the PR and checks on its observed head SHA in the PR repository. For a fork,
+the response identifies the head repository separately. To check an exact
+commit independently, pass `repo` and its full `sha` to `commit_status`.
+An existing commit with zero reported contexts returns `unreported`. Omitting `include_checks` preserves
+the original Forgejo PR response.
 
 ```bash
 npm install
