@@ -5,6 +5,7 @@ import { z } from "zod";
 import { loadConfig } from "./config.js";
 import { EventStore } from "./events.js";
 import { ForgejoClient } from "./forgejo.js";
+import { registerStatusTools } from "./status-tools.js";
 import { Watcher } from "./watcher.js";
 import { startWebhook } from "./webhook.js";
 import {
@@ -79,12 +80,7 @@ server.tool(
   async ({ repo, head, base, title, body }) => text(await api.openPr(repo, head, base, title, body ?? "")),
 );
 
-server.tool(
-  "pr_status",
-  "Get pull request state (mergeable, CI linkage)",
-  { repo: z.string(), index: z.number() },
-  async ({ repo, index }) => text(await api.getPr(repo, index)),
-);
+registerStatusTools(server, api);
 
 server.tool(
   "pr_merge",
